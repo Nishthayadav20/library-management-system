@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register - LibraryMS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <nav class="navbar-custom">
+    <a href="index.html" class="navbar-brand">LibraryMS</a>
+
+    <div class="navbar-links">
+      <a class="nav-link" href="index.html">Home</a>
+      <a class="nav-link" href="login.html">Login</a>
+    </div>
+  </nav>
+
+  <section class="section-card">
+    <h2>Register</h2>
+    <p>Create a new account to access the library system.</p>
+
+    <input type="text" id="name" placeholder="Enter Name">
+    <input type="email" id="email" placeholder="Enter Email">
+    <input type="password" id="password" placeholder="Enter Password">
+
+    <button class="btn-custom" onclick="register()">Register</button>
+
+    <p style="margin-top:15px;">
+      Already have an account? <a href="login.html">Login</a>
+    </p>
+  </section>
+
+  <div class="footer">
+    © 2026 Library Management System | Developed by Nishtha Yadav
+  </div>
+
+<script>
+async function register() {
+  const name = document.getElementById("name").value;
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  const res = await fetch("http://localhost:5000/api/auth/register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, email, password })
+  });
+
+  const data = await res.json();
+
+  if (res.ok) {
+    alert("Registration Successful! Now Login.");
+    window.location.href = "login.html";
+  } else {
+    alert(data.message || "Registration Failed!");
+  }
+}
+</script>
+
+</body>
+</html>

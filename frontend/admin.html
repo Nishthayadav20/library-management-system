@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - LibraryMS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <nav class="navbar-custom">
+    <a href="index.html" class="navbar-brand">LibraryMS</a>
+
+    <div class="navbar-links">
+      <a class="nav-link" href="admin.html">Dashboard</a>
+      <a class="nav-link" href="#" onclick="logout()">Logout</a>
+    </div>
+  </nav>
+
+  <section class="section-card">
+    <h2>Admin Dashboard</h2>
+    <p>Add books and manage the library inventory.</p>
+
+    <input type="text" id="title" placeholder="Book Title">
+    <input type="text" id="author" placeholder="Author Name">
+    <input type="number" id="copies" placeholder="Copies Available">
+
+    <button class="btn-custom" onclick="addBook()">Add Book</button>
+
+    <h3 style="margin-top:25px;">📚 Book List</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Author</th>
+          <th>Copies</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="bookTable"></tbody>
+    </table>
+  </section>
+
+  <div class="footer">
+    © 2026 Library Management System | Developed by Nishtha Yadav
+  </div>
+
+<script>
+const token = localStorage.getItem("token");
+
+if (!token || localStorage.getItem("role") !== "admin") {
+  alert("Unauthorized Access!");
+  window.location.href = "login.html";
+}
+
+async function fetchBooks() {
+  const res = await fetch("http://localhost:5000/api/books");
+  const books = await res.json();
+
+  let rows = "";
+  books.forEach(book => {
+    rows += `
+      <tr>
+        <td>${book.title}</td>
+        <td>${book.author}</td>
+        <td>${book.copies}</td>
+        <td><button class="table-btn delete-btn" onclick="deleteBook('${book._id}')">Delete</button></td>
+      </tr>
+    `;
+  });
+
+  document.getElementById("bookTable").innerHTML = rows;
+}
+
+async function addBook() {
+  const title = document.getElementById("title").value;
+  const author = document.getElementById("author").value;
+  const copies = document.getElementById("copies").value;
+
+  const res = await fetch("http://localhost:5000/api/books/add", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": token
+    },
+    body: JSON.stringify({ title, author, copies })
+  });
+
+  const data = await res.json();
+
+  if (res.ok) {
+    alert("Book Added!");
+    fetchBooks();
+  } else {
+    alert(data.message || "Error adding book");
+  }
+}
+
+async function deleteBook(id) {
+  const res = await fetch(`http://localhost:5000/api/books/delete/${id}`, {
+    method: "DELETE",
+    headers: { "Authorization": token }
+  });
+
+  const data = await res.json();
+
+  if (res.ok) {
+    alert("Book Deleted!");
+    fetchBooks();
+  } else {
+    alert(data.message || "Error deleting book");
+  }
+}
+
+function logout() {
+  localStorage.clear();
+  window.location.href = "login.html";
+}
+
+fetchBooks();
+</script>
+
+</body>
+</html>

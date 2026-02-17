@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Dashboard - LibraryMS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <nav class="navbar-custom">
+    <a href="index.html" class="navbar-brand">LibraryMS</a>
+
+    <div class="navbar-links">
+      <a class="nav-link" href="user.html">Dashboard</a>
+      <a class="nav-link" href="#" onclick="logout()">Logout</a>
+    </div>
+  </nav>
+
+  <section class="section-card">
+    <h2>User Dashboard</h2>
+    <p>Browse books and issue them easily.</p>
+
+    <h3>📚 Available Books</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Author</th>
+          <th>Copies</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="bookTable"></tbody>
+    </table>
+  </section>
+
+  <div class="footer">
+    © 2026 Library Management System | Developed by Nishtha Yadav
+  </div>
+
+<script>
+const token = localStorage.getItem("token");
+
+if (!token) {
+  alert("Please Login First!");
+  window.location.href = "login.html";
+}
+
+async function fetchBooks() {
+  const res = await fetch("http://localhost:5000/api/books");
+  const books = await res.json();
+
+  let rows = "";
+  books.forEach(book => {
+    rows += `
+      <tr>
+        <td>${book.title}</td>
+        <td>${book.author}</td>
+        <td>${book.copies}</td>
+        <td>
+          <button class="table-btn issue-btn" onclick="issueBook('${book._id}')">Issue</button>
+        </td>
+      </tr>
+    `;
+  });
+
+  document.getElementById("bookTable").innerHTML = rows;
+}
+
+async function issueBook(bookId) {
+  const res = await fetch("http://localhost:5000/api/issues/issue", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": token
+    },
+    body: JSON.stringify({ bookId })
+  });
+
+  const data = await res.json();
+
+  if (res.ok) {
+    alert("Book Issued Successfully!");
+    fetchBooks();
+  } else {
+    alert(data.message || "Issue Failed!");
+  }
+}
+
+function logout() {
+  localStorage.clear();
+  window.location.href = "login.html";
+}
+
+fetchBooks();
+</script>
+
+</body>
+</html>
